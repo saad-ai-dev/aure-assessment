@@ -1,0 +1,65 @@
+# CI pipeline - runs lint, format check, build, and tests on every push and PR
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-format:
+    # Verify code quality and formatting standards
+    name: Lint & Format Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Check Prettier formatting
+        run: npm run format:check
+
+  build-and-test:
+    # Build both services and run test suites
+    name: Build & Test
+    runs-on: ubuntu-latest
+    needs: lint-and-format
+    env:
+      PORT: 5000
+      NODE_ENV: test
+      JWT_SECRET: ci-test-secret-key
+      JWT_EXPIRATION: 24h
+      CORS_ORIGIN: http://localhost:5173
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build --workspace=services/frontend
+
+      - name: Run backend tests
+        run: npm run test --workspace=services/backend --if-present
+
+      - name: Run frontend tests
+        run: npm run test --workspace=services/frontend --if-present

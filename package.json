@@ -1,0 +1,38 @@
+{
+  "name": "aurelexa-assessment",
+  "version": "1.0.0",
+  "description": "Full-stack monorepo with Node.js backend and React frontend for authentication",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "services/backend",
+    "services/frontend"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:backend": "npm run dev --workspace=services/backend",
+    "dev:frontend": "npm run dev --workspace=services/frontend",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test --workspaces --if-present",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.0.0",
+    "@commitlint/config-conventional": "21.0.0",
+    "@eslint/js": "^9.27.0",
+    "eslint": "^9.27.0",
+    "eslint-config-prettier": "^10.1.5",
+    "globals": "^16.1.0",
+    "husky": "9.1.7",
+    "lint-staged": "17.0.4",
+    "prettier": "^3.5.3"
+  }
+}
