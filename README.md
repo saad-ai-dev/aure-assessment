@@ -8,6 +8,7 @@ Full-stack authentication monorepo built with **Node.js/Express** (backend) and 
 | -------- | ---------------------------------------------------------------- |
 | Frontend | React 19, Vite 6, React Router 7, Axios                          |
 | Backend  | Node.js 22, Express 4, JWT, bcryptjs                             |
+| Testing  | Vitest, Supertest, React Testing Library                         |
 | Quality  | ESLint 9 (flat config), Prettier, Husky, lint-staged, commitlint |
 | Docs     | Swagger / OpenAPI 3.0 (auto-generated from JSDoc)                |
 | Infra    | Docker, Docker Compose, GitHub Actions CI/CD                     |
@@ -28,6 +29,7 @@ aurelexa-assessment/
 │   │   ├── routes/             # Route definitions with Swagger annotations
 │   │   ├── middleware/         # Auth guard, validation, error handler
 │   │   ├── utils/              # JWT, logger, rate limiter, CORS, Swagger
+│   │   ├── tests/              # Backend integration and unit tests
 │   │   ├── Dockerfile          # Multi-stage backend container
 │   │   └── nodemon.json        # Dev server watch config
 │   └── frontend/               # React SPA
@@ -35,7 +37,8 @@ aurelexa-assessment/
 │           ├── api/            # Axios instance and auth API functions
 │           ├── components/     # Layout, ProtectedRoute
 │           ├── context/        # AuthContext (state, actions, persistence)
-│           └── pages/          # Login, Register, Dashboard
+│           ├── pages/          # Login, Register, Dashboard
+│           └── tests/          # Frontend component and unit tests
 ├── docker-compose.yml          # Full stack orchestration
 ├── eslint.config.js            # Root ESLint flat config (backend)
 ├── .prettierrc                 # Prettier formatting rules
@@ -118,22 +121,62 @@ docker compose up --build
 | `npm run format:check` | Check formatting without writing        |
 | `npm run test`         | Run tests across all workspaces         |
 
+## Testing
+
+The project uses **Vitest** as the test runner for both backend and frontend.
+
+### Run all tests
+
+```bash
+npm run test
+```
+
+### Run tests per workspace
+
+```bash
+# Backend tests (22 tests) - integration + unit tests with supertest
+npm run test --workspace=services/backend
+
+# Frontend tests (25 tests) - component + unit tests with React Testing Library
+npm run test --workspace=services/frontend
+```
+
+### Backend test coverage
+
+| Test file                                  | Tests | What's covered                                                       |
+| ------------------------------------------ | ----- | -------------------------------------------------------------------- |
+| `tests/auth.routes.test.js`                | 12    | Register (success, duplicate, validation), Login (success, 401), /me |
+| `tests/health.test.js`                     | 2     | Health endpoint, root redirect                                       |
+| `tests/utils/jwt.util.test.js`             | 4     | Token generation, verification, invalid/expired tokens               |
+| `tests/middleware/auth.middleware.test.js` | 4     | Valid token, missing header, malformed header, invalid token         |
+
+### Frontend test coverage
+
+| Test file                                      | Tests | What's covered                                          |
+| ---------------------------------------------- | ----- | ------------------------------------------------------- |
+| `src/tests/pages/LoginPage.test.jsx`           | 6     | Form rendering, error display, login flow, submit state |
+| `src/tests/pages/RegisterPage.test.jsx`        | 5     | Form rendering, error display, register flow            |
+| `src/tests/pages/DashboardPage.test.jsx`       | 4     | User name, email, avatar, ID display                    |
+| `src/tests/components/Layout.test.jsx`         | 4     | Brand, auth states, logout flow                         |
+| `src/tests/components/ProtectedRoute.test.jsx` | 3     | Loading spinner, redirect, authenticated render         |
+| `src/tests/api/auth.api.test.js`               | 3     | API call payloads and response unwrapping               |
+
 ## API Endpoints
 
-All endpoints are prefixed with `/api`.
+All endpoints are prefixed with `/api/v1`.
 
-| Method | Endpoint             | Auth   | Description              |
-| ------ | -------------------- | ------ | ------------------------ |
-| POST   | `/api/auth/register` | Public | Register a new user      |
-| POST   | `/api/auth/login`    | Public | Login and receive JWT    |
-| GET    | `/api/auth/me`       | Bearer | Get authenticated user   |
-| GET    | `/api/health`        | Public | Server health check      |
-| GET    | `/api-docs`          | Public | Swagger UI documentation |
+| Method | Endpoint                | Auth   | Description              |
+| ------ | ----------------------- | ------ | ------------------------ |
+| POST   | `/api/v1/auth/register` | Public | Register a new user      |
+| POST   | `/api/v1/auth/login`    | Public | Login and receive JWT    |
+| GET    | `/api/v1/auth/me`       | Bearer | Get authenticated user   |
+| GET    | `/api/v1/health`        | Public | Server health check      |
+| GET    | `/api-docs`             | Public | Swagger UI documentation |
 
 ### Register
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/register \
+curl -X POST http://localhost:5000/api/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"name": "John Doe", "email": "john@example.com", "password": "secret123"}'
 ```
@@ -141,7 +184,7 @@ curl -X POST http://localhost:5000/api/auth/register \
 ### Login
 
 ```bash
-curl -X POST http://localhost:5000/api/auth/login \
+curl -X POST http://localhost:5000/api/v1/auth/login \
   -H 'Content-Type: application/json' \
   -d '{"email": "john@example.com", "password": "secret123"}'
 ```
@@ -149,7 +192,7 @@ curl -X POST http://localhost:5000/api/auth/login \
 ### Get Profile (protected)
 
 ```bash
-curl http://localhost:5000/api/auth/me \
+curl http://localhost:5000/api/v1/auth/me \
   -H 'Authorization: Bearer <your-jwt-token>'
 ```
 
@@ -188,9 +231,10 @@ On every commit, Husky automatically runs:
 
 1. Create a feature branch from `main`
 2. Write code following the existing patterns
-3. Ensure `npm run lint` and `npm run format:check` pass
-4. Commit using conventional commit format
-5. Open a pull request
+3. Add tests for new features or bug fixes
+4. Ensure `npm run test`, `npm run lint`, and `npm run format:check` all pass
+5. Commit using conventional commit format
+6. Open a pull request
 
 ## License
 

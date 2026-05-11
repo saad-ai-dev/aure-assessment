@@ -19,7 +19,7 @@ const router = Router();
 
 /**
  * @swagger
- * /api/auth/register:
+ * /api/v1/auth/register:
  *   post:
  *     summary: Register a new user
  *     tags: [Auth]
@@ -58,7 +58,7 @@ router.post('/register', registerValidation, validate, register);
 
 /**
  * @swagger
- * /api/auth/login:
+ * /api/v1/auth/login:
  *   post:
  *     summary: Authenticate a user and return a JWT
  *     tags: [Auth]
@@ -90,7 +90,7 @@ router.post('/login', loginValidation, validate, login);
 
 /**
  * @swagger
- * /api/auth/me:
+ * /api/v1/auth/me:
  *   get:
  *     summary: Get the authenticated user's profile
  *     tags: [Auth]

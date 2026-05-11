@@ -26,8 +26,8 @@ app.use(limiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Mount API routes.
-app.use('/api/auth', authRoutes);
+// Mount API routes under versioned prefix.
+app.use('/api/v1/auth', authRoutes);
 
 // Mount Swagger documentation UI.
 setupSwagger(app);
@@ -36,7 +36,7 @@ setupSwagger(app);
  * Health-check endpoint to verify the server is running.
  * Returns a simple JSON payload with uptime and timestamp.
  */
-app.get('/api/health', (_req, res) => {
+app.get('/api/v1/health', (_req, res) => {
   res.status(200).json({
     status: 200,
     message: 'Server is healthy.',

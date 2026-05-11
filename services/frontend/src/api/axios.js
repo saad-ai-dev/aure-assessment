@@ -3,7 +3,7 @@ import axios from 'axios';
 
 // Create a shared axios instance pointing at our proxied /api path.
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: '/api/v1',
   headers: {
     'Content-Type': 'application/json',
   },
